@@ -42,16 +42,18 @@ try:
         root,_=xml()
         if not click_node(root, **{'resource-id':'com.redcarpet.ar:id/music_button'}): raise RuntimeError('Music button missing')
         time.sleep(1);root,_=xml()
-        if not click_node(root, **{'class':'android.widget.EditText'}): raise RuntimeError('Music search field missing')
-        adb('shell','input','text','jazz')
-        adb('shell','input','keyevent','4') # dismiss keyboard so the dialog action is reachable
-        time.sleep(1);root,_=xml()
-        if not click_node(root, **{'resource-id':'android:id/button1'}): raise RuntimeError('Music search action missing')
-        time.sleep(5);shot('00-music-handoff')
-        activity=adb('shell','dumpsys','activity','activities').stdout.decode()
-        with open('evidence/music-activity.txt','w') as f:f.write(activity)
-        if not any(x in activity for x in ('com.google.android.apps.youtube.music','com.google.android.youtube','com.android.chrome')):
-            raise RuntimeError('YouTube music or browser handoff was not observed')
+        if not click_node(root, **{'text':'Spotlight'}): raise RuntimeError('Original Spotlight track missing')
+        time.sleep(3);shot('00-music-playing')
+        before=adb('shell','dumpsys','media_session').stdout.decode()
+        if 'Red Carpet Music' not in before or 'Spotlight, Red Carpet Originals' not in before or 'PLAYING(3)' not in before:
+            raise RuntimeError('Original track did not enter playing state')
+        adb('shell','input','keyevent','KEYCODE_POWER');time.sleep(3)
+        locked=adb('shell','dumpsys','media_session').stdout.decode()
+        power=adb('shell','dumpsys','power').stdout.decode()
+        open('evidence/music-locked.txt','w').write(locked)
+        if 'mWakefulness=Asleep' not in power or 'Red Carpet Music' not in locked or 'PLAYING(3)' not in locked:
+            raise RuntimeError('Music did not remain playing with screen off')
+        adb('shell','input','keyevent','KEYCODE_WAKEUP');adb('shell','wm','dismiss-keyguard');time.sleep(2)
     except Exception as exc:
         music_error=repr(exc)
         print('Music verification failed:',music_error,file=sys.stderr)
