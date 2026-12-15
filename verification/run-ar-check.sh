@@ -10,6 +10,7 @@ adb logcat -c
 adb shell am start -n com.redcarpet.ar/com.google.ar.core.examples.java.helloar.HelloArActivity
 python verification/virtual-scene-check.py
 result=$?
+python verification/control-scene.py || true
 adb logcat -d -v threadtime > evidence/logcat.txt
 adb shell dumpsys activity activities > evidence/activities.txt
 exit "$result"
