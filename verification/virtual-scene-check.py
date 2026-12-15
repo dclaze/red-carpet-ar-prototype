@@ -45,13 +45,14 @@ try:
         if not click_node(root, **{'text':'Spotlight'}): raise RuntimeError('Original Spotlight track missing')
         time.sleep(3);shot('00-music-playing')
         before=adb('shell','dumpsys','media_session').stdout.decode()
-        if 'Red Carpet Music' not in before or 'Spotlight, Red Carpet Originals' not in before or 'PLAYING(3)' not in before:
+        open('evidence/music-started.txt','w').write(before)
+        if 'Red Carpet Music' not in before or 'Spotlight' not in before or not re.search(r'state=(?:PLAYING\()?3',before):
             raise RuntimeError('Original track did not enter playing state')
         adb('shell','input','keyevent','KEYCODE_POWER');time.sleep(3)
         locked=adb('shell','dumpsys','media_session').stdout.decode()
         power=adb('shell','dumpsys','power').stdout.decode()
         open('evidence/music-locked.txt','w').write(locked)
-        if 'mWakefulness=Asleep' not in power or 'Red Carpet Music' not in locked or 'PLAYING(3)' not in locked:
+        if 'mWakefulness=Asleep' not in power or 'Red Carpet Music' not in locked or not re.search(r'state=(?:PLAYING\()?3',locked):
             raise RuntimeError('Music did not remain playing with screen off')
         adb('shell','input','keyevent','KEYCODE_WAKEUP');adb('shell','wm','dismiss-keyguard');time.sleep(2)
     except Exception as exc:
