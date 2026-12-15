@@ -4,7 +4,7 @@ out = pathlib.Path('music-evidence'); out.mkdir(exist_ok=True)
 def adb(*args): return subprocess.check_output(['adb', *args], text=True)
 adb('install', '-r', '/tmp/MusicProof.apk')
 def action(name, track=None):
-    command=['shell','am','start','-n','com.redcarpet.ar/com.google.ar.core.examples.java.helloar.MusicProofActivity','--es','action','com.redcarpet.ar.'+name]
+    command=['shell','am','start','-n','com.redcarpet.ar/com.google.ar.core.examples.java.helloar.MusicProofActivity','-a','com.redcarpet.test.'+name+str(time.monotonic_ns()),'--es','action','com.redcarpet.ar.'+name]
     if track is not None: command += ['--ei','track',str(track)]
     adb(*command); time.sleep(2)
 def state(label, title, expected):
