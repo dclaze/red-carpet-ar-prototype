@@ -19,7 +19,7 @@ jobs:
           python -m grpc_tools.protoc -I/tmp -I"$(python -c 'import grpc_tools,os; print(os.path.join(os.path.dirname(grpc_tools.__file__),"_proto"))')" --python_out=/tmp --grpc_python_out=/tmp /tmp/emulator_controller.proto
           curl -fLsS https://github.com/google-ar/arcore-android-sdk/releases/download/1.58.0/Google_Play_Services_for_AR_1.58.0_x86_for_emulator.apk -o /tmp/arcore.apk
           curl -fLsS https://github.com/dclaze/red-carpet-ar-prototype/releases/download/prototype-0.3/RedCarpet.apk -o /tmp/RedCarpet.apk
-          curl -fLsS https://github.com/dclaze/red-carpet-ar-prototype/releases/download/prototype-0.1/Google-ARCore-Control.apk -o /tmp/Google-ARCore-Control.apk
+          curl -fLsS https://github.com/dclaze/red-carpet-ar-prototype/releases/download/prototype-0.1/Google-ARCore-Tracking-Control.apk -o /tmp/Google-ARCore-Control.apk
           echo '0742f1667ea89b33b5d06cb49f3b91075d14123183a15474d5e5ea227d5853bc  /tmp/RedCarpet.apk' | sha256sum -c -
       - name: Enable KVM
         run: |
