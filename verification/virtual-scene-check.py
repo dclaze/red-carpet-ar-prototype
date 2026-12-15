@@ -37,18 +37,26 @@ def red_fraction(path):
 
 try:
     time.sleep(12)
-    root,_=xml()
-    if not click_node(root, **{'resource-id':'com.redcarpet.ar:id/music_button'}): raise RuntimeError('Music button missing')
-    time.sleep(1);root,_=xml()
-    if not click_node(root, **{'class':'android.widget.EditText'}): raise RuntimeError('Music search field missing')
-    adb('shell','input','text','jazz')
-    root,_=xml()
-    if not click_node(root, **{'resource-id':'android:id/button1'}): raise RuntimeError('Music search action missing')
-    time.sleep(5);shot('00-music-handoff')
-    activity=adb('shell','dumpsys','activity','activities').stdout.decode()
-    with open('evidence/music-activity.txt','w') as f:f.write(activity)
-    if not any(x in activity for x in ('com.google.android.apps.youtube.music','com.google.android.youtube','com.android.chrome')):
-        raise RuntimeError('YouTube music or browser handoff was not observed')
+    music_error=None
+    try:
+        root,_=xml()
+        if not click_node(root, **{'resource-id':'com.redcarpet.ar:id/music_button'}): raise RuntimeError('Music button missing')
+        time.sleep(1);root,_=xml()
+        if not click_node(root, **{'class':'android.widget.EditText'}): raise RuntimeError('Music search field missing')
+        adb('shell','input','text','jazz')
+        adb('shell','input','keyevent','4') # dismiss keyboard so the dialog action is reachable
+        time.sleep(1);root,_=xml()
+        if not click_node(root, **{'resource-id':'android:id/button1'}): raise RuntimeError('Music search action missing')
+        time.sleep(5);shot('00-music-handoff')
+        activity=adb('shell','dumpsys','activity','activities').stdout.decode()
+        with open('evidence/music-activity.txt','w') as f:f.write(activity)
+        if not any(x in activity for x in ('com.google.android.apps.youtube.music','com.google.android.youtube','com.android.chrome')):
+            raise RuntimeError('YouTube music or browser handoff was not observed')
+    except Exception as exc:
+        music_error=repr(exc)
+        print('Music verification failed:',music_error,file=sys.stderr)
+        try: shot('music-failure')
+        except Exception: pass
     adb('shell','am','start','-n','com.redcarpet.ar/com.google.ar.core.examples.java.helloar.HelloArActivity')
     time.sleep(10)
     channel=grpc.insecure_channel('127.0.0.1:8554');grpc.channel_ready_future(channel).result(timeout=20)
@@ -69,7 +77,7 @@ try:
     move(stub,z=-.3,seconds=2);time.sleep(2);shot('03-after-walk')
     root,raw=xml();open('evidence/window.xml','wb').write(raw)
     print('Strongest red-area gain after floor tap:',round(strongest,4))
-    if strongest<=.025:raise RuntimeError('No carpet observed after floor taps')
+    if strongest<=.025 or music_error:raise RuntimeError('Placement or music check failed: red gain='+str(strongest)+', music='+str(music_error))
 except Exception as exc:
     print('Verification failed:',repr(exc),file=sys.stderr)
     try: shot('failure')
