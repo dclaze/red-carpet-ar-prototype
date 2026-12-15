@@ -3,6 +3,8 @@ import subprocess, time, pathlib
 out=pathlib.Path('ui-evidence');out.mkdir(exist_ok=True)
 def adb(*args): return subprocess.run(['adb',*args],check=True,stdout=subprocess.PIPE).stdout
 adb('install','-r','/tmp/RedCarpetUI.apk')
+adb('shell','wm','size','320x700')
+adb('shell','wm','density','160')
 for name,scale in [('normal','1.0'),('large','2.0')]:
     adb('shell','settings','put','system','font_scale',scale)
     adb('shell','am','force-stop','com.redcarpet.ar')
