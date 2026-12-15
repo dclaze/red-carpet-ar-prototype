@@ -1,7 +1,7 @@
 # Red Carpet for Android
 
-[Download the prototype APK](https://github.com/dclaze/red-carpet-ar-prototype/releases/download/prototype-0.1/RedCarpet.apk)
+[Download the Android prototype](https://github.com/dclaze/red-carpet-ar-prototype/releases/download/prototype-0.3/RedCarpet.apk)
 
-Choose **Forever** for a runway that extends as you walk, or **Roll out** for one animated six-meter carpet; point at a floor and tap to place it.
+Use the live camera, tap a floor to place a 20-foot carpet, drag to adjust it, and pinch to resize. Choose a finite rollout or a continuously extending carpet. The Music button offers two original offline tracks; no account is required.
 
-Requires an Android phone supported by Google Play Services for AR and camera access. The carpet stays anchored only for the current app session. This is an early debug-signed prototype and is not yet verified on a physical Android phone.
+Requires an Android phone supported by Google Play Services for AR. Anchors last for the current app session. The music service and gesture input were exercised in an emulator; ARCore floor placement and real-world tracking have not yet been verified on a physical phone. This is an early debug-signed prototype.
