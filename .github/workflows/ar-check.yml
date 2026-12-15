@@ -18,8 +18,8 @@ jobs:
           curl -fsSL 'https://android.googlesource.com/platform/external/qemu/+/refs/heads/emu-35-4-release/android/android-grpc/services/emulator-controller/proto/emulator_controller.proto?format=TEXT' | base64 -d > /tmp/emulator_controller.proto
           python -m grpc_tools.protoc -I/tmp -I"$(python -c 'import grpc_tools,os; print(os.path.join(os.path.dirname(grpc_tools.__file__),"_proto"))')" --python_out=/tmp --grpc_python_out=/tmp /tmp/emulator_controller.proto
           curl -fLsS https://github.com/google-ar/arcore-android-sdk/releases/download/1.58.0/Google_Play_Services_for_AR_1.58.0_x86_for_emulator.apk -o /tmp/arcore.apk
-          curl -fLsS https://github.com/dclaze/red-carpet-ar-prototype/releases/download/prototype-0.1/RedCarpet-0.3-candidate.apk -o /tmp/RedCarpet.apk
-          echo '2ffcfdd8f737e00fca8c7dd72f36194006933b36fccea4e4cbc0c1ecf09d8e09  /tmp/RedCarpet.apk' | sha256sum -c -
+          curl -fLsS https://github.com/dclaze/red-carpet-ar-prototype/releases/download/prototype-0.1/RedCarpet-0.3-final-candidate.apk -o /tmp/RedCarpet.apk
+          echo 'ffcfbe9f79c57a4d5f4aae954c08bde8128c44f77e61f62f24da113ca26d02aa  /tmp/RedCarpet.apk' | sha256sum -c -
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -28,7 +28,7 @@ jobs:
       - name: Exercise the released APK in an ARCore scene
         uses: reactivecircus/android-emulator-runner@c9c93e6ba9c4194322e114c40970d5983d9a07cc
         with:
-          api-level: 34
+          api-level: 30
           target: google_apis
           arch: x86_64
           profile: pixel_2
