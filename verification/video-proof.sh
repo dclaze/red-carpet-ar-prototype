@@ -2,6 +2,7 @@
 set -eu
 mkdir -p video-evidence
 adb install -r /tmp/app-debug.apk
+adb shell pm grant com.redcarpet.ar android.permission.RECORD_AUDIO
 adb logcat -c
 adb shell am start -n com.redcarpet.ar/com.google.ar.core.examples.java.helloar.VideoProofActivity
 for count in $(seq 1 40); do
