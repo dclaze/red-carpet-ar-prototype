@@ -5,6 +5,7 @@ adb shell wm density 160
 adb install -r /tmp/arcore.apk > evidence/arcore-install.txt 2>&1 || { cat evidence/arcore-install.txt; exit 1; }
 adb install -r /tmp/RedCarpet.apk > evidence/app-install.txt 2>&1 || { cat evidence/app-install.txt; exit 1; }
 adb shell pm grant com.redcarpet.ar android.permission.CAMERA
+adb shell pm grant com.redcarpet.ar android.permission.POST_NOTIFICATIONS
 adb logcat -c
 adb shell am start -n com.redcarpet.ar/com.google.ar.core.examples.java.helloar.HelloArActivity
 python verification/virtual-scene-check.py
