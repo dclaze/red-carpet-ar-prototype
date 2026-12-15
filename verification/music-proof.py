@@ -11,14 +11,14 @@ def state(label, title, expected):
     raw=adb('shell','dumpsys','media_session'); (out/(label+'.txt')).write_text(raw)
     assert 'com.redcarpet.ar/Red Carpet Music' in raw, label+' missing session'
     block=raw.split('Red Carpet Music com.redcarpet.ar/Red Carpet Music',1)[1].split('queueTitle',1)[0]
-    m=re.search(r'state=PlaybackState \{state=(\d+), position=(\d+)',block)
+    m=re.search(r'state=PlaybackState \{state=(\d+), position=(\d+).*?updated=(\d+)',block)
     assert m and int(m.group(1))==expected and title in block, label+' unexpected: '+block
-    return int(m.group(2))
+    return int(m.group(3))
 action('ENSURE_PLAYING'); state('automatic-spotlight','Spotlight',3)
-action('PLAY',1); state('afterparty-selected','Afterparty',3)
+action('PLAY',1); updated=state('afterparty-selected','Afterparty',3)
 time.sleep(3)
-action('ENSURE_PLAYING'); position=state('already-playing','Afterparty',3)
-assert position >= 2000, 'ENSURE restarted an already-playing track'
+action('ENSURE_PLAYING'); after=state('already-playing','Afterparty',3)
+assert after == updated, 'ENSURE restarted or changed an already-playing track'
 action('TOGGLE'); state('paused','Afterparty',2)
 action('ENSURE_PLAYING'); state('resumed','Afterparty',3)
 action('STOP'); action('ENSURE_PLAYING'); state('restored-selection','Afterparty',3)
